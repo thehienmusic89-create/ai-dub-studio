@@ -1,0 +1,138 @@
+
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Dub Studio</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#fff;font-family:Arial;padding:18px}
+main{max-width:650px;margin:auto}
+header{text-align:center;padding:20px}
+h1{color:#56b5ff;font-size:30px}
+p{color:#aab8cc;line-height:1.5}
+.card{background:#172338;border:1px solid #34445e;border-radius:15px;padding:18px;margin:16px 0}
+.upload{border:2px dashed #468dcc;border-radius:12px;padding:20px;text-align:center}
+input[type=file]{width:100%;margin:15px 0}
+video{width:100%;max-height:220px;margin-top:12px;border-radius:10px}
+select{width:100%;padding:12px;border-radius:8px;background:#253650;color:white;margin:10px 0}
+button{width:100%;padding:15px;background:#1689ed;color:white;border:0;border-radius:10px;font-weight:bold;font-size:16px}
+.info{font-size:13px;color:#9eb0c8;overflow-wrap:anywhere}
+#status{background:#0d192c;padding:14px;border-radius:10px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div style="font-size:45px">🎙️</div>
+<h1>AI DUB STUDIO</h1>
+<p>Tự động Việt sub và lồng tiếng bằng AI</p>
+</header>
+
+<div class="card">
+<h3>01. VIDEO GỐC</h3>
+<p>Chọn video cần dịch sang tiếng Việt.</p>
+<div class="upload">
+🎬 Tải video gốc
+<input id="original" type="file" accept="video/*">
+<div id="originalInfo" class="info">Chưa chọn video</div>
+<video id="originalPreview" controls hidden></video>
+</div>
+</div>
+
+<div class="card">
+<h3>02. VIDEO MẪU GIỌNG NÓI</h3>
+<p>Chọn video khoảng 20 giây có giọng nói bạn được phép sử dụng.</p>
+<div class="upload">
+🎤 Tải video mẫu
+<input id="voice" type="file" accept="video/*">
+<div id="voiceInfo" class="info">Chưa chọn video mẫu</div>
+<video id="voicePreview" controls hidden></video>
+</div>
+</div>
+
+<div class="card">
+<h3>03. CẤU HÌNH</h3>
+<label>Ngôn ngữ đầu ra</label>
+<select><option>Tiếng Việt</option></select>
+
+<label>Phụ đề</label>
+<select id="subtitle">
+<option>Vietsub + lồng tiếng</option>
+<option>Chỉ lồng tiếng</option>
+<option>Chỉ Vietsub</option>
+</select>
+
+<label>Âm thanh gốc</label>
+<select><option>Giữ nhạc nền gốc</option></select>
+
+<p>
+<label><input type="checkbox" id="permission">
+Tôi có quyền sử dụng giọng nói này.</label>
+</p>
+</div>
+
+<div class="card">
+<h3>04. KIỂM TRA VIDEO</h3>
+<div id="status">Đang chờ video...</div>
+<button id="process">KIỂM TRA VIDEO</button>
+</div>
+
+<p class="info" style="text-align:center">
+AI DUB STUDIO · FREE VERSION
+</p>
+</main>
+
+<script>
+const $=id=>document.getElementById(id);
+let original=null,voice=null;
+let urls=[];
+
+function upload(input,preview,info,type){
+$(input).addEventListener('change',()=>{
+const file=$(input).files[0];
+if(!file)return;
+if(type==='original')original=file;
+else voice=file;
+
+const url=URL.createObjectURL(file);
+urls.push(url);
+const video=$(preview);
+video.src=url;
+video.hidden=false;
+$(info).textContent=file.name+' · '+(file.size/1048576).toFixed(2)+' MB';
+});
+}
+
+upload('original','originalPreview','originalInfo','original');
+upload('voice','voicePreview','voiceInfo','voice');
+
+$('process').onclick=()=>{
+if(!original||!voice){
+$('status').textContent='⚠️ Hãy tải cả video gốc và video mẫu.';
+return;
+}
+if(!$('permission').checked){
+$('status').textContent='⚠️ Bạn cần xác nhận quyền sử dụng giọng nói.';
+return;
+}
+const duration=$('voicePreview').duration;
+if(!Number.isFinite(duration)){
+$('status').textContent='Không đọc được thời lượng video mẫu.';
+return;
+}
+if(duration<10||duration>60){
+$('status').textContent='Video mẫu nên dài từ 10 đến 60 giây. Khuyến nghị khoảng 20 giây.';
+return;
+}
+$('status').textContent=
+'✓ Video gốc: '+original.name+
+'\n✓ Video mẫu: '+voice.name+
+'\n✓ Thời lượng mẫu: '+duration.toFixed(1)+' giây'+
+'\n✓ Đã xác nhận quyền sử dụng giọng nói.'+
+'\n\nĐầu vào đã sẵn sàng. Backend AI sẽ được kết nối ở bước tiếp theo.';
+};
+</script>
+</body>
+</html>
